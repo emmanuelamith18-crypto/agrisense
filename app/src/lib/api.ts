@@ -26,6 +26,8 @@ export const api = {
     req('/api/auth/signup', { method: 'POST', body: JSON.stringify({ name, email, password }) }, false),
   login: (email: string, password: string) =>
     req('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false),
+  forgot: (email: string) =>
+    req('/api/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) }, false),
   market: (q: { commodity?: string; state?: string; limit?: number; refresh?: boolean }) => {
     const p = new URLSearchParams();
     if (q.commodity) p.set('commodity', q.commodity);
