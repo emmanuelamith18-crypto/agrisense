@@ -1,0 +1,161 @@
+// Prisma Postgres schema — mirrors server/src/db.ts JSON tables for production.
+// Switch: set DATABASE_URL, run `prisma migrate dev`, replace db.ts read/write with PrismaClient.
+
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+model User {
+  id           String   @id
+  name         String
+  email        String   @unique
+  passwordHash String
+  language     String   @default("en")
+  state        String   @default("")
+  district     String   @default("")
+  createdAt    DateTime @default(now())
+  farms        Farm[]
+  tokens       AuthToken[]
+}
+
+model AuthToken {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Farm {
+  id         String   @id
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  size       Float
+  unit       String   @default("acre")
+  soilType   String   @default("")
+  irrigation String   @default("")
+  state      String   @default("")
+  district   String   @default("")
+  createdAt  DateTime @default(now())
+  fields     Field[]
+  sensors    Sensor[]
+  expenses   Expense[]
+  incomes    Income[]
+  advice     Advice[]
+  @@index([userId])
+}
+
+model Field {
+  id              String   @id
+  farmId          String
+  farm            Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name            String
+  area            Float
+  crop            String
+  variety         String   @default("")
+  sowingDate      String   @default("")
+  expectedHarvest String   @default("")
+  stage           String   @default("Sowing")
+  status          String   @default("active")
+  activities      Activity[]
+  @@index([farmId])
+}
+
+model Sensor {
+  id                   String   @id
+  farmId               String
+  farm                 Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name                 String
+  deviceId             String   @unique
+  deviceToken          String   @unique
+  status               String   @default("simulated")
+  moistureThresholdLow Int      @default(20)
+  moistureThresholdHigh Int     @default(60)
+  createdAt            DateTime @default(now())
+  readings             Reading[]
+  @@index([farmId])
+}
+
+model Reading {
+  id              String   @id
+  sensorId        String
+  sensor          Sensor   @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  soilMoisture    Float
+  soilTemperature Float    @default(0)
+  soilPH          Float    @default(0)
+  timestamp       DateTime @default(now())
+  simulated       Boolean  @default(false)
+  @@index([sensorId, timestamp])
+}
+
+model Expense {
+  id       String @id
+  farmId   String
+  farm     Farm   @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  category String
+  amount   Float
+  date     String
+  notes    String @default("")
+  @@index([farmId])
+}
+
+model Income {
+  id           String @id
+  farmId       String
+  farm         Farm   @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  quantity     Float
+  unit         String @default("quintal")
+  pricePerUnit Float
+  total        Float
+  date         String
+  @@index([farmId])
+}
+
+model Activity {
+  id      String  @id
+  fieldId String
+  field   Field   @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  title   String
+  type    String  @default("other")
+  dueDate String
+  done    Boolean @default(false)
+  @@index([fieldId])
+}
+
+model Advice {
+  id        String   @id
+  farmId    String
+  farm      Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  inputs    Json
+  summary   String
+  demoMode  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  @@index([farmId])
+}
+
+model MarketCache {
+  id         String   @id
+  commodity  String
+  variety    String   @default("")
+  state      String
+  district   String   @default("")
+  market     String
+  minPrice   Float
+  maxPrice   Float
+  modalPrice Float
+  unit       String   @default("₹/quintal")
+  date       String
+  source     String
+  fetchedAt  DateTime @default(now())
+  @@index([commodity, state, fetchedAt])
+}
+
+model Notification {
+  id        String   @id
+  userId    String
+  kind      String   // soil | weather | advisory
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([userId])
+}

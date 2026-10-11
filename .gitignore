@@ -1,0 +1,22 @@
+# deps
+node_modules/
+package-lock.json
+
+# builds
+dist/
+build/
+
+# env & secrets — NEVER commit these, friend uses .env.example as template
+.env
+.env.local
+.env.*.local
+
+# local data (demo JSON db, may contain test user data)
+server/data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

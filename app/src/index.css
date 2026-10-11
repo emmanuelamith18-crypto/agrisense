@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * AgriSense design tokens
+ * Display: Newsreader (warm editorial serif, italics for accent words) — headlines
+ *   with a human, newspaper-like voice. Never heavy-black, never all-caps shouting.
+ * Body: Manrope (400–800) — friendly geometric sans, readable on budget phones.
+ * Palette: pine primary, paper neutrals, exactly ONE amber accent, sparingly.
+ * Shape: crisp 1px borders, small radius, no shadows, no glow.
+ */
+
+@theme {
+  --color-forest-950: #0e2f1c;
+  --color-forest-900: #17452a;
+  --color-forest-800: #1e5a37;
+  --color-forest-700: #2f6b3c;
+  --color-leaf-500: #4c8a4f;
+  --color-leaf-400: #7fb069;
+  --color-cream-50: #faf5ea;
+  --color-cream-100: #f5eedd;
+  --color-cream-200: #e9dfc8;
+  --color-mist-100: #eef2e8;
+  --color-mist-200: #dde7d2;
+  --color-charcoal-900: #232b21;
+  --color-charcoal-600: #55614f;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --page-max-width: 1440px;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream-50);
+  color: var(--color-charcoal-900);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-forest-900);
+  color: var(--color-cream-50);
+}
+
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-optical-sizing: auto;
+    letter-spacing: 0;
+    line-height: 1.06;
+    color: inherit;
+  }
+  h1 em, h2 em, h3 em {
+    font-style: italic;
+    font-weight: 500;
+  }
+  p, li, td, dd {
+    font-weight: 400;
+  }
+  a, button {
+    transition-property: color, background-color, border-color, transform, opacity, gap, padding;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  .animate-page-in {
+    animation: page-in 420ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .animate-fade-up {
+    animation: fade-up 560ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .stagger-1 { animation-delay: 60ms; }
+  .stagger-2 { animation-delay: 140ms; }
+  .stagger-3 { animation-delay: 220ms; }
+  .stagger-4 { animation-delay: 300ms; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 620ms cubic-bezier(0.2, 0, 0, 1), transform 620ms cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #e9dfc8 25%, #f5eedd 37%, #e9dfc8 63%);
+    background-size: 800px 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  .skeleton-dark {
+    background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.13) 37%, rgba(255,255,255,0.06) 63%);
+    background-size: 800px 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .link-sweep {
+    position: relative;
+  }
+  .link-sweep::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: -3px;
+    height: 2px; width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .link-sweep:hover::after { transform: scaleX(1); }
+
+  .lift {
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms, background-color 180ms;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--color-forest-900) 45%, transparent);
+  }
+}
+
+/* ---------------- Dark theme ----------------
+ * Class-based (.dark on <html>). Surfaces, ink and hairlines are remapped
+ * so every page follows the toggle without per-page rewrites.
+ */
+.dark body {
+  background: #0a1410;
+  color: #e7eee3;
+}
+.dark ::selection {
+  background: var(--color-leaf-400);
+  color: #0a1410;
+}
+
+.dark .bg-cream-50 { background-color: #0a1410; }
+.dark .bg-cream-100 { background-color: #0e1a13; }
+.dark .bg-cream-200 { background-color: #16251c; }
+.dark .bg-white { background-color: #101c15; }
+.dark .bg-white\/90 { background-color: rgb(16 28 21 / 0.9); }
+.dark .bg-cream-50\/90 { background-color: rgb(10 20 16 / 0.9); }
+.dark .bg-mist-100 { background-color: #16251c; }
+.dark .bg-mist-100\/60 { background-color: rgb(22 37 28 / 0.6); }
+.dark .bg-mist-200 { background-color: #1c3023; }
+.dark .bg-amber-50 { background-color: #221a0b; }
+.dark .bg-amber-100 { background-color: #2b2210; }
+.dark .bg-forest-950 { background-color: #060d09; }
+.dark .hover\:bg-white:hover { background-color: #16251c; }
+.dark .hover\:bg-mist-100:hover { background-color: #1c3023; }
+.dark .hover\:bg-cream-50:hover { background-color: #16251c; }
+
+.dark .text-charcoal-900 { color: #edf3ea; }
+.dark .text-charcoal-600 { color: #a9baa2; }
+.dark .text-forest-900 { color: #a4cf99; }
+.dark .text-forest-800 { color: #a9cc9f; }
+.dark .text-forest-700 { color: #8fbe85; }
+.dark .text-amber-700 { color: #e8b34b; }
+.dark .text-amber-800 { color: #d9a83f; }
+.dark .text-amber-900 { color: #e4c06a; }
+
+.dark .border-forest-900\/10 { border-color: rgb(255 255 255 / 0.09); }
+.dark .border-forest-900\/15 { border-color: rgb(255 255 255 / 0.12); }
+.dark .border-forest-900\/20 { border-color: rgb(255 255 255 / 0.16); }
+.dark .border-forest-900\/25 { border-color: rgb(255 255 255 / 0.2); }
+.dark .border-forest-900\/30 { border-color: rgb(255 255 255 / 0.24); }
+.dark .divide-forest-900\/10 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(255 255 255 / 0.09); }
+.dark .bg-forest-900\/15 { background-color: rgb(255 255 255 / 0.12); }
+.dark .hover\:border-forest-900:hover { border-color: rgb(255 255 255 / 0.4); }
+
+.dark .text-forest-900\/20 { color: rgb(255 255 255 / 0.16); }
+
+.dark .skeleton {
+  background: linear-gradient(90deg, #16251c 25%, #223628 37%, #16251c 63%);
+  background-size: 800px 100%;
+}
+.dark .lift:hover {
+  border-color: rgb(255 255 255 / 0.3);
+}
+
+/* Recharts: presentation attributes lose to CSS, so remap muddy greens for dark. */
+.dark .recharts-wrapper [stroke="#17452a"] { stroke: #7fb069; }
+.dark .recharts-wrapper [fill="#17452a"] { fill: #7fb069; }
+.dark .recharts-cartesian-axis-tick text { fill: #a9baa2; }
+.dark .recharts-default-tooltip {
+  background-color: #16251c !important;
+  border-color: rgb(255 255 255 / 0.16) !important;
+  color: #edf3ea !important;
+}
+.dark .recharts-tooltip-label { color: #edf3ea !important; }
