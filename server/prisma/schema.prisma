@@ -1,8 +1,15 @@
 // Prisma Postgres schema — mirrors server/src/db.ts JSON tables for production.
 // Switch: set DATABASE_URL, run `prisma migrate dev`, replace db.ts read/write with PrismaClient.
 
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
 model User {
   id           String   @id
